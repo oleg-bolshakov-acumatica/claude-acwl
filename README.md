@@ -104,6 +104,7 @@ mode router in `CLAUDE.md` select it:
 - `acumatica-support-duty` — active Projects/Construction SR queue report (`scope=all` or `scope=backlog`) with one quick review per unreviewed SR and note reuse.
 - `acumatica-code-review` — read-only review of a branch/change set/diff.
 - `acumatica-spec-verification` — verify an implementation against a functional spec.
+- `acumatica-qa-test-design` — manual QA/acceptance plan for a Jira bugfix, Change Request, or technical item: reproduction, targeted regression, integration-test selection, and detection SQL where useful.
 - `acumatica-feature-final-review` — read-only final functional and technical/architectural review of a feature after iterative development.
 - `acumatica-small-bugfix` — minimal low-risk defect correction.
 - `acumatica-bug-backport` — approval-gated local Service Pack/Patch backport branch and commit from an existing fix.
@@ -132,6 +133,14 @@ numeric PR id is not resolvable on its own.
 - `Verify <bitbucket-pr-url> against the functional spec in AC-XXXXX.`
 - `Build a requirement coverage matrix for AC-XXXXX before QA.`
 - `Does branch feature/AC-XXXXX-2026r250 fully implement the Wiki spec linked in AC-XXXXX?`
+
+**`acumatica-qa-test-design`**
+- `What should I verify when accepting AC-XXXXX?`
+- `How do I reproduce AC-XXXXX and confirm the fix?`
+- `Which regression checks should QA run for the technical change in AC-XXXXX?`
+
+The plan uses the available Jira and implementation evidence and can draw on a test
+dataset, Selenium test sources, or detection SQL when those sources help.
 
 **`acumatica-small-bugfix`**
 - `Fix the defect described in AC-XXXXX with a minimal change; base branch 2026r150.`
