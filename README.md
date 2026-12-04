@@ -26,7 +26,7 @@ claude-acwl/
   docs/                     Architecture/business/database/feature docs + Acuminator (PX####) reference.
   .session-notes/           Per-Jira-item handoff notes (git-ignored).
   code/                     Local Acumatica product checkout (git-ignored; populated separately).
-  test/                     Optional local test checkout (git-ignored; populated separately).
+  tests/                    Optional local test checkout (git-ignored; populated separately).
 ```
 
 ## MCP servers
@@ -99,11 +99,11 @@ the read-only git commands pre-approved in `.claude/settings.json` expect the de
 from its URL or repository coordinates; local source analysis, git history, and anything
 outside the PR diff still need a branch or commit range in `code/`.
 
-Integration-test regression analysis can also use an optional test checkout
-under `test/`, for example `test/tests`. Keep it git-ignored like `code/`. If
-Git reports dubious ownership for a copied checkout, add a `safe.directory`
-exception for that path or continue without test source. The read-only git
-commands in `.claude/settings.json` are pre-approved for `test/tests` as well.
+Integration-test regression analysis can also use an optional checkout of the
+test repository under `tests/`. Keep it git-ignored like `code/`. If Git
+reports dubious ownership for the checkout, add a `safe.directory` exception
+for that path or continue without test source. The read-only git
+commands in `.claude/settings.json` are pre-approved for `tests/` as well.
 
 ## Workflows (mode skills)
 
@@ -162,7 +162,7 @@ sources help.
 Use `/acumatica-integration-test-regression` with a Test Portal test ID or a
 PR. The first report compares recorded Test Portal runs where possible. After
 separate approval, the analysis can use the product checkout in `code/` and
-an optional test checkout under `test/` to trace the cause.
+an optional test checkout under `tests/` to trace the cause.
 
 **`acumatica-small-bugfix`**
 - `Fix the defect described in AC-XXXXX with a minimal change; base branch 2026r150.`
