@@ -2,8 +2,8 @@
 
 A self-contained Claude Code workspace for Acumatica ERP application engineering on the
 Projects/Construction team. External context comes from the corporate `jira-internal`,
-`wiki-internal`, and `bitbucket-internal` MCP servers, read-only SQL through a local
-PowerShell facade, and git over a local product checkout. It provides workflow skills for
+`wiki-internal`, `bitbucket-internal`, and `test-portal` MCP servers, read-only SQL through
+a local PowerShell facade, and git over a local product checkout. It provides workflow skills for
 support analysis, code review, spec verification, bugfixing, and feature development.
 
 The operating contract for the agent lives in [`CLAUDE.md`](CLAUDE.md); it is loaded
@@ -26,6 +26,7 @@ claude-acwl/
   docs/                     Architecture/business/database/feature docs + Acuminator (PX####) reference.
   .session-notes/           Per-Jira-item handoff notes (git-ignored).
   code/                     Local Acumatica product checkout (git-ignored; populated separately).
+  test/                     Optional local test checkout (git-ignored; populated separately).
 ```
 
 ## MCP servers
@@ -39,10 +40,12 @@ Declared in `.mcp.json` and connected automatically when the workspace is truste
 | `jira-internal` | http | Internal Jira MCP — primary Jira read path (`jira_get_issue`, `jira_search`). |
 | `wiki-internal` | http | Internal Confluence/Wiki MCP — primary Wiki read path (`confluence_get_page`, ...). |
 | `bitbucket-internal` | http | Internal read-only Bitbucket MCP — pull-request metadata, changed files, diffs, comments, commits. |
+| `test-portal` | http | Read-only access to existing test plans, executions, logs, and screenshots. |
 
 The SQL facade requires its `db-proxy` backend to be running (see `db-proxy/README.md`).
-All four HTTP servers require OAuth on first use and the Acumatica corporate network with
-private access enabled.
+All HTTP servers require the Acumatica corporate network. `acumatica-development-guidance`,
+`jira-internal`, `wiki-internal`, and `bitbucket-internal` also require OAuth on first use
+and private access enabled; `test-portal` does not request OAuth.
 
 ## Getting started
 
@@ -67,9 +70,11 @@ private access enabled.
    db-proxy/scripts/Smoke-Test-DbProxy.ps1       # sql.select directly against the running backend
    db-proxy/scripts/Test-SqlProvider.ps1         # read-only guard and parameter unit checks
    ```
-4. In Claude Code, run `/mcp` to confirm all five servers are connected. If any are
+4. In Claude Code, run `/mcp` to confirm all six servers are connected. If any are
    missing, treat it as a configuration or backend-availability issue (see `CLAUDE.md`),
-   not a reason to bypass the approved paths.
+   not a reason to bypass the approved paths. To smoke-test `test-portal`, read a known
+   plan with `get_test_plan_info`.
+   [Test Portal MCP service reference](https://wiki.acumatica.com/pages/viewpage.action?pageId=269918572)
 
 ## Product source checkout (`code/`)
 
@@ -94,6 +99,12 @@ the read-only git commands pre-approved in `.claude/settings.json` expect the de
 from its URL or repository coordinates; local source analysis, git history, and anything
 outside the PR diff still need a branch or commit range in `code/`.
 
+Integration-test regression analysis can also use an optional test checkout
+under `test/`, for example `test/tests`. Keep it git-ignored like `code/`. If
+Git reports dubious ownership for a copied checkout, add a `safe.directory`
+exception for that path or continue without test source. The read-only git
+commands in `.claude/settings.json` are pre-approved for `test/tests` as well.
+
 ## Workflows (mode skills)
 
 Invoke the matching skill (e.g. `/acumatica-code-review`) or describe the task and let the
@@ -105,6 +116,7 @@ mode router in `CLAUDE.md` select it:
 - `acumatica-code-review` — read-only review of a branch/change set/diff.
 - `acumatica-spec-verification` — verify an implementation against a functional spec.
 - `acumatica-qa-test-design` — manual QA/acceptance plan for a Jira bugfix, Change Request, or technical item: reproduction, targeted regression, integration-test selection, and detection SQL where useful.
+- `acumatica-integration-test-regression` — analysis of a recorded integration-test failure by Test Portal ID or PR (explicit invocation): Test Portal evidence first, source analysis only after separate approval.
 - `acumatica-feature-final-review` — read-only final functional and technical/architectural review of a feature after iterative development.
 - `acumatica-small-bugfix` — minimal low-risk defect correction.
 - `acumatica-bug-backport` — approval-gated local Service Pack/Patch backport branch and commit from an existing fix.
@@ -140,7 +152,17 @@ numeric PR id is not resolvable on its own.
 - `Which regression checks should QA run for the technical change in AC-XXXXX?`
 
 The plan uses the available Jira and implementation evidence and can draw on a test
-dataset, Selenium test sources, or detection SQL when those sources help.
+dataset, Selenium test sources, recorded Test Portal results, or detection SQL when those
+sources help.
+
+**`acumatica-integration-test-regression`**
+- `/acumatica-integration-test-regression <test-portal-plan-or-execution-link>`
+- `/acumatica-integration-test-regression <bitbucket-pr-url> — which tests started failing in the latest run?`
+
+Use `/acumatica-integration-test-regression` with a Test Portal test ID or a
+PR. The first report compares recorded Test Portal runs where possible. After
+separate approval, the analysis can use the product checkout in `code/` and
+an optional test checkout under `test/` to trace the cause.
 
 **`acumatica-small-bugfix`**
 - `Fix the defect described in AC-XXXXX with a minimal change; base branch 2026r150.`
@@ -158,7 +180,7 @@ dataset, Selenium test sources, or detection SQL when those sources help.
 - `AC-XXXXX proposes a new persisted field for visibility — how risky is that for upgrades?`
 
 Lower-level access/analysis skills (`jira-access`, `wiki-access`, `bitbucket-pr-access`,
-`local-change-access`,
+`test-portal-access`, `local-change-access`,
 `database-access`, `jira-similar-search`, `related-items-analysis`, `source-code-analysis`,
 `acumatica-development-guidance`, `migration-script-consistency-review`,
 `system-diagnostics-analysis`, `database-root-cause-analysis`, `jira-comment-drafting`,

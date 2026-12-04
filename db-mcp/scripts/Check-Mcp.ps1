@@ -13,8 +13,8 @@ param(
 #     tool set (the read-only sql.* tools plus
 #     server.describe_capabilities).
 #   - http servers (acumatica-development-guidance, jira-internal, wiki-internal,
-#     bitbucket-internal) are reported only; their connectivity/OAuth is handled
-#     by Claude Code on use.
+#     bitbucket-internal, test-portal) are reported only; their connectivity/OAuth
+#     is handled by Claude Code on use.
 #   - the local db-proxy SQL backend gets an informational GET /status probe.
 
 Set-StrictMode -Version Latest
