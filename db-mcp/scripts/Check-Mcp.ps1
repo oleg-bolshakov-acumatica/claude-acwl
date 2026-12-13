@@ -115,6 +115,12 @@ foreach ($property in $config.mcpServers.PSObject.Properties) {
         continue
     }
 
+    if ($name -ne "powershell-mcp-facade") {
+        # Other stdio servers have their own checks and tool sets. Do not apply the SQL facade expectations.
+        Write-Host ("[stdio] {0,-22} -> {1} (not the SQL facade; use its own check, for example web-mcp/scripts/Check-WebMcp.ps1)" -f $name, $server.command)
+        continue
+    }
+
     if ($SkipSmokeTest) {
         Write-Host ("[stdio] {0,-22} -> {1} (smoke test skipped)" -f $name, $server.command)
         continue

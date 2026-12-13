@@ -29,6 +29,19 @@
     "bitbucket-internal": {
       "type": "http",
       "url": "https://mcp-gateway.acumatica.com/bitbucket"
+    },
+    "acumatica-site-mcp": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "acumatica_mcp",
+        "--config",
+        "web-proxy/.local/config.json"
+      ],
+      "env": {
+        "PYTHONPATH": "web-mcp"
+      }
     }
   }
 }
