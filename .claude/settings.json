@@ -90,7 +90,8 @@
       "Bash(git -C tests remote get-url:*)",
       "Bash(git -C tests worktree list:*)",
       "Bash(git -C tests cat-file:*)",
-      "Bash(git -C tests describe:*)"
+      "Bash(git -C tests describe:*)",
+      "mcp__acumatica-site-mcp__*"
     ],
     "ask": [
       "mcp__wiki-internal__confluence_add_comment",
@@ -117,5 +118,8 @@
         ]
       }
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "acumatica-site-mcp"
+  ]
 }
