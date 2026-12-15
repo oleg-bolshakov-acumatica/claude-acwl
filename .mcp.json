@@ -37,7 +37,7 @@
         "-m",
         "acumatica_mcp",
         "--config",
-        "web-proxy/.local/facade.json"
+        "web-proxy/.local/config.json"
       ],
       "env": {
         "PYTHONPATH": "web-mcp"
